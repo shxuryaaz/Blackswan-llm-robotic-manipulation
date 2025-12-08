@@ -93,50 +93,6 @@ export GEMINI_API_KEY="your-api-key-here"
 
 **Note:** Full execution needs the Duality VM with ROS2 and FalconSim. The code is complete and ready to go - just needs the VM environment.
 
-## Project Structure
-
-```
-.
-├── src/
-│   └── ur3_controller/              # Main ROS2 package
-│       ├── __init__.py
-│       ├── ur3_controller_node.py   # ROS2 node - executes tool calls
-│       ├── defined_tools.py         # Tool schemas that LLM sees
-│       ├── gemini_interface.py      # Talks to Gemini API
-│       ├── config.py                # Configuration & API key handling
-│       └── utils/
-│           ├── __init__.py
-│           ├── logging_utils.py     # Centralized logging setup
-│           └── safety_utils.py      # Workspace bounds & validation
-│
-├── prompts/                         # Task prompts for each scenario
-│   ├── SCENARIO_01_move_cube.md
-│   ├── SCENARIO_02_sandwich_task.md
-│   ├── SCENARIO_03_button_and_stove.md
-│   └── BONUS_gemini2_vs_gemini3.md
-│
-├── docs/                            # Detailed documentation
-│   ├── 01_overview.md
-│   ├── 02_toolkit_design.md
-│   ├── 03_prompting_strategy.md
-│   ├── 04_scenarios_and_results.md
-│   ├── 05_failures_and_fixes.md
-│   └── 06_repro_instructions.md
-│
-├── tests/                           # Offline test suite
-│   ├── __init__.py
-│   └── test_tools_offline.py
-│
-├── slides/                          # Presentation notes
-│   └── SLIDE_NOTES_scenarios.md
-│
-├── technical_report.md              # Full technical documentation
-├── generate_pdf_report.py           # Script to generate PDF from report
-├── README.md                        # This file
-├── LICENSE
-└── pyproject.toml                   # Python project config
-```
-
 ## Tool Set
 
 We built 4 manipulation tools that work well with LLMs:
@@ -224,9 +180,8 @@ The tests check:
 
 ## Documentation
 
-- **Technical Report** (`technical_report.md`) - Complete write-up of our design, methodology, and decisions
+- **Technical Report** (`technical_report_pdf`) - Complete write-up of our design, methodology, and decisions
 - **Scenario Prompts** (`prompts/`) - Task descriptions with expected outputs
-- **Detailed Docs** (`docs/`) - Architecture deep-dives, design rationale, troubleshooting
 
 ## Reproducibility
 
@@ -245,10 +200,3 @@ Everything is version-controlled and documented. The technical report has:
 
 MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Repository
-
-**GitHub:** [github.com/shxuryaaz/llm-robotic-manipulation](https://github.com/shxuryaaz/llm-robotic-manipulation)
-
----
-
-**For the full technical deep-dive, check out [technical_report.md](technical_report.md)**
