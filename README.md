@@ -93,41 +93,6 @@ export GEMINI_API_KEY="your-api-key-here"
 
 **Note:** Full execution requires the Duality VM with ROS2 and FalconSim. The code structure is complete and ready for deployment.
 
-## Project Structure
-
-```
-.
-├── src/
-│   └── ur3_controller/          # Core ROS2 package
-│       ├── ur3_controller_node.py  # Robot controller (ROS2 node)
-│       ├── defined_tools.py          # Tool schemas for LLM
-│       ├── gemini_interface.py       # Gemini API integration
-│       ├── config.py                 # Configuration management
-│       └── utils/
-│           ├── logging_utils.py      # Centralized logging
-│           └── safety_utils.py       # Workspace validation
-├── prompts/                      # Task prompts for scenarios
-│   ├── SCENARIO_01_move_cube.md
-│   ├── SCENARIO_02_sandwich_task.md
-│   ├── SCENARIO_03_button_and_stove.md
-│   └── BONUS_gemini2_vs_gemini3.md
-├── docs/                         # Detailed documentation
-│   ├── 01_overview.md
-│   ├── 02_toolkit_design.md
-│   ├── 03_prompting_strategy.md
-│   ├── 04_scenarios_and_results.md
-│   ├── 05_failures_and_fixes.md
-│   └── 06_repro_instructions.md
-├── tests/                        # Offline test suite
-│   └── test_tools_offline.py
-├── slides/                       # Presentation notes
-│   └── SLIDE_NOTES_scenarios.md
-├── technical_report.md           # Complete technical documentation
-├── README.md                     # This file
-├── LICENSE
-└── pyproject.toml
-```
-
 ## Tool Set
 
 Our system provides 4 manipulation primitives optimized for LLM understanding:
