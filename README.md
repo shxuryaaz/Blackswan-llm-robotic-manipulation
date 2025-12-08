@@ -9,17 +9,17 @@
 
 ## Overview
 
-This repository contains our submission for the **Duality AI Hackathon – LLM Robotic Arm Challenge**. We developed a production-quality ROS2-based system that enables Google Gemini to generate and execute manipulation plans for a UR3 robotic arm in FalconSim.
+This is our submission for the **Duality AI Hackathon – LLM Robotic Arm Challenge**. We built a ROS2-based system that lets Google Gemini generate and execute manipulation plans for a UR3 robotic arm running in FalconSim.
 
-Our approach emphasizes:
-- **Safety-first design** with workspace validation and collision avoidance
-- **LLM-optimized tool design** that matches how language models reason about manipulation
-- **Robust prompt engineering** for consistent, reliable tool call generation
-- **Comprehensive documentation** for judge evaluation and reproducibility
+What we focused on:
+- **Safety-first design** - Workspace validation and collision avoidance built in from the start
+- **LLM-friendly tools** - Designed tools that match how language models actually think about manipulation tasks
+- **Solid prompt engineering** - Prompts that consistently generate reliable tool calls
+- **Good documentation** - Everything judges need to understand and run our system
 
 ## System Architecture
 
-The system follows a clean three-layer architecture:
+The system uses a straightforward three-layer architecture:
 
 ```
 ┌─────────────────┐
@@ -50,18 +50,18 @@ The system follows a clean three-layer architecture:
 ### Components
 
 1. **Tool Definition Layer** (`defined_tools.py`)
-   - 4 core manipulation tools with LLM-optimized descriptions
-   - Object-centric design for intuitive LLM reasoning
+   - Four core manipulation tools with descriptions written for LLMs
+   - Object-centric design that makes sense to language models
 
 2. **LLM Integration Layer** (`gemini_interface.py`)
-   - Prompt construction from task descriptions
-   - JSON response parsing and validation
-   - Error handling for malformed outputs
+   - Builds prompts from task descriptions
+   - Parses and validates JSON responses from Gemini
+   - Handles errors when the LLM outputs something unexpected
 
 3. **Execution Layer** (`ur3_controller_node.py`)
-   - ROS2 node for robot control
-   - Safety validation at every step
-   - State tracking and logging
+   - ROS2 node that actually controls the robot
+   - Safety checks at every step
+   - Tracks state and logs everything for debugging
 
 ## Quick Start
 
@@ -91,62 +91,106 @@ pip install -e .
 export GEMINI_API_KEY="your-api-key-here"
 ```
 
-**Note:** Full execution requires the Duality VM with ROS2 and FalconSim. The code structure is complete and ready for deployment.
+**Note:** Full execution needs the Duality VM with ROS2 and FalconSim. The code is complete and ready to go - just needs the VM environment.
+
+## Project Structure
+
+```
+.
+├── src/
+│   └── ur3_controller/              # Main ROS2 package
+│       ├── __init__.py
+│       ├── ur3_controller_node.py   # ROS2 node - executes tool calls
+│       ├── defined_tools.py         # Tool schemas that LLM sees
+│       ├── gemini_interface.py      # Talks to Gemini API
+│       ├── config.py                # Configuration & API key handling
+│       └── utils/
+│           ├── __init__.py
+│           ├── logging_utils.py     # Centralized logging setup
+│           └── safety_utils.py      # Workspace bounds & validation
+│
+├── prompts/                         # Task prompts for each scenario
+│   ├── SCENARIO_01_move_cube.md
+│   ├── SCENARIO_02_sandwich_task.md
+│   ├── SCENARIO_03_button_and_stove.md
+│   └── BONUS_gemini2_vs_gemini3.md
+│
+├── docs/                            # Detailed documentation
+│   ├── 01_overview.md
+│   ├── 02_toolkit_design.md
+│   ├── 03_prompting_strategy.md
+│   ├── 04_scenarios_and_results.md
+│   ├── 05_failures_and_fixes.md
+│   └── 06_repro_instructions.md
+│
+├── tests/                           # Offline test suite
+│   ├── __init__.py
+│   └── test_tools_offline.py
+│
+├── slides/                          # Presentation notes
+│   └── SLIDE_NOTES_scenarios.md
+│
+├── technical_report.md              # Full technical documentation
+├── generate_pdf_report.py           # Script to generate PDF from report
+├── README.md                        # This file
+├── LICENSE
+└── pyproject.toml                   # Python project config
+```
 
 ## Tool Set
 
-Our system provides 4 manipulation primitives optimized for LLM understanding:
+We built 4 manipulation tools that work well with LLMs:
 
 | Tool | Purpose | Key Parameters |
 |------|---------|----------------|
-| `move_above_object` | Safe approach positioning | `obj_name`, `height` (default 15.0cm) |
-| `grab_object` | Close gripper to grasp | `obj_name` |
-| `place_on_target` | Open gripper to release | `target_name` |
-| `safe_pick_and_place` | Complete manipulation sequence | `obj_name`, `target_name` |
+| `move_above_object` | Position safely above an object | `obj_name`, `height` (default 15.0cm) |
+| `grab_object` | Close gripper to pick something up | `obj_name` |
+| `place_on_target` | Open gripper to drop an object | `target_name` |
+| `safe_pick_and_place` | Complete pick-and-place sequence | `obj_name`, `target_name` |
 
-**Design Philosophy:** We chose object-centric tools over coordinate-based control because LLMs reason better about objects than coordinates, reducing planning complexity while maintaining safety.
+**Why this design?** We went with object-centric tools instead of raw coordinates because LLMs think in terms of objects, not numbers. This makes planning easier for the model while still keeping everything safe.
 
-See `src/ur3_controller/defined_tools.py` for complete tool definitions and descriptions.
+Check out `src/ur3_controller/defined_tools.py` for the full tool definitions and how we describe them to the LLM.
 
 ## Scenarios
 
-The system handles three main manipulation scenarios:
+The system handles three main scenarios:
 
 1. **Scenario 1: Move Red Cube to Bowl**
    - Basic pick-and-place with collision avoidance
-   - Tests safety patterns and precision
+   - Tests whether the system follows safety patterns
 
 2. **Scenario 2: Sandwich Assembly**
-   - Sequential manipulation with ordering constraints
-   - Validates multi-step planning capabilities
+   - Multi-step manipulation with ordering requirements
+   - Sees if the LLM can plan a sequence correctly
 
 3. **Scenario 3: Button and Stove Interaction**
-   - Dependency understanding and spatial reasoning
-   - Tests conditional execution patterns
+   - Tests understanding of dependencies and spatial relationships
+   - Checks if the system can handle conditional logic
 
-See `prompts/` directory for detailed scenario descriptions and expected outputs.
+See the `prompts/` directory for detailed scenario descriptions and what we expect the LLM to output.
 
 ## Key Features
 
 ### Safety-First Design
-- Workspace boundary validation on all position moves
-- State tracking prevents invalid operations
-- Collision avoidance built into tool sequences
+- Every position move gets validated against workspace bounds
+- State tracking prevents doing things that don't make sense (like placing when nothing is held)
+- Collision avoidance is built into the tool sequences
 
 ### LLM-Optimized Tools
-- Object-centric design matches LLM reasoning patterns
-- Clear, descriptive tool names and parameters
-- Composite tools reduce planning complexity
+- Tools are designed around objects, not coordinates - matches how LLMs think
+- Clear, descriptive names and parameters
+- Composite tools like `safe_pick_and_place` reduce the number of steps the LLM needs to plan
 
 ### Robust Prompting
-- Explicit safety instructions in every prompt
-- JSON-only output enforcement
-- Scenario-specific hints without giving away solutions
+- Safety reminders in every prompt (LLMs can forget otherwise)
+- Strict JSON-only output requirements
+- Scenario hints that guide without giving away the answer
 
-### Comprehensive Testing
-- Offline test suite validates core functionality
-- Parameter validation and error handling
-- Safety utility function testing
+### Testing
+- Offline test suite that doesn't need ROS2 or Gemini
+- Validates tool definitions, parameter checking, and safety functions
+- Makes sure the code works before deploying to the VM
 
 ## Configuration
 
@@ -158,51 +202,48 @@ Set your API key as an environment variable:
 export GEMINI_API_KEY="your-api-key-here"
 ```
 
-**Security:** Never commit API keys to the repository. The `.gitignore` file excludes credential files.
+**Important:** Don't commit API keys. The `.gitignore` is set up to exclude credential files.
 
 ### Model Selection
 
-Default model: `gemini-2.5-pro`  
-Comparison model: `gemini-3.0-pro`
-
-Configure in `src/ur3_controller/config.py` if needed.
+We default to `gemini-2.5-pro`, but you can switch to `gemini-3.0-pro` for comparison. Change it in `src/ur3_controller/config.py` if needed.
 
 ## Testing
 
-Run the offline test suite (no ROS2 or Gemini API required):
+Run the offline tests (works without ROS2 or Gemini):
 
 ```bash
 pytest tests/
 ```
 
-Tests validate:
-- Tool definition structure
-- Parameter validation
-- Safety utility functions
-- Controller method execution
+The tests check:
+- Tool definitions are structured correctly
+- Parameter validation works
+- Safety utilities function properly
+- Controller methods execute without errors
 
 ## Documentation
 
-- **Technical Report** (`technical_report.md`): Complete design documentation, methodology, and analysis
-- **Scenario Prompts** (`prompts/`): Task descriptions with expected outputs
-- **Detailed Docs** (`docs/`): Architecture, design decisions, and troubleshooting
+- **Technical Report** (`technical_report.md`) - Complete write-up of our design, methodology, and decisions
+- **Scenario Prompts** (`prompts/`) - Task descriptions with expected outputs
+- **Detailed Docs** (`docs/`) - Architecture deep-dives, design rationale, troubleshooting
 
 ## Reproducibility
 
-All code is version-controlled and thoroughly documented. The technical report includes:
-- Complete architecture documentation
-- Tool design rationale and tradeoffs
-- Prompt engineering strategy
-- Step-by-step judge execution instructions
-- Failure analysis and fixes
+Everything is version-controlled and documented. The technical report has:
+- Full architecture breakdown
+- Why we designed the tools the way we did
+- Our prompt engineering approach
+- Step-by-step instructions for judges
+- What went wrong and how we fixed it
 
 ## Development Notes
 
-**VM Access Constraints:** Execution testing on the Duality VM could not be completed due to limited hackathon availability. Code, prompts, and engineering documentation are complete and follow official guidelines. Please execute validation using the provided scripts inside the FalconSim VM.
+**VM Access:** We couldn't complete full execution testing on the Duality VM due to limited hackathon time. The code, prompts, and documentation are all complete and follow the official guidelines. Judges can run validation using the provided scripts on the FalconSim VM.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Repository
 
@@ -210,4 +251,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**For detailed technical information, see [technical_report.md](technical_report.md)**
+**For the full technical deep-dive, check out [technical_report.md](technical_report.md)**
