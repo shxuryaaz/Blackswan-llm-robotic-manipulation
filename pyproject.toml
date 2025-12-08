@@ -1,0 +1,48 @@
+[project]
+name = "duality-llm-robotic-arm"
+version = "0.1.0"
+description = "LLM-controlled UR3 robotic arm toolkit for Duality AI Hackathon"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Duality AI Hackathon Team"}
+]
+keywords = ["robotics", "llm", "ur3", "gemini", "ros2"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "typing-extensions>=4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "mypy>=1.0.0",
+]
+
+# Note: ROS2 dependencies (rclpy, etc.) and Gemini API client
+# are installed separately on the Duality VM
+# For local development, install google-generativeai if needed:
+# pip install google-generativeai
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+
